@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OEC Armbian 配置教程</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#6366f1',
+                        secondary: '#8b5cf6',
+                        accent: '#06b6d4',
+                        dark: '#0f172a',
+                        card: '#1e293b',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .gradient-text {
+                background: linear-gradient(135deg, #6366f1, #06b6d4);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+            }
+            .glass-card {
+                background: rgba(30, 41, 59, 0.7);
+                backdrop-filter: blur(12px);
+                border: 1px solid rgba(255, 255, 255, 0.08);
+            }
+            .code-block {
+                position: relative;
+            }
+            .copy-btn {
+                position: absolute;
+                top: 0.75rem;
+                right: 0.75rem;
+                opacity: 0;
+                transition: opacity 0.2s;
+            }
+            .code-block:hover .copy-btn {
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body class="bg-dark text-gray-100 min-h-screen font-sans">
+    <!-- 背景装饰 -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none">
+        <div class="absolute -top-40 -right-40 w-96 h-96 bg-primary/20 rounded-full blur-3xl"></div>
+        <div class="absolute top-1/3 -left-40 w-80 h-80 bg-secondary/20 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-0 right-1/4 w-72 h-72 bg-accent/15 rounded-full blur-3xl"></div>
+    </div>
+
+    <!-- 顶部导航 -->
+    <header class="sticky top-0 z-50 glass-card border-b border-white/5">
+        <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white font-bold text-lg">
+                    O
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold gradient-text">OEC Armbian 教程</h1>
+                    <p class="text-xs text-gray-400">刷入系统后的配置指南</p>
+                </div>
+            </div>
+            <nav class="hidden md:flex items-center gap-6 text-sm">
+                <a href="#section-1" class="text-gray-300 hover:text-white transition-colors">一键换源</a>
+                <a href="#section-2" class="text-gray-300 hover:text-white transition-colors">1Panel</a>
+                <a href="#section-3" class="text-gray-300 hover:text-white transition-colors">Samba</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="relative max-w-6xl mx-auto px-6 py-12">
+        <!-- 欢迎区 -->
+        <section class="text-center mb-16">
+            <span class="inline-block px-4 py-1.5 rounded-full bg-primary/10 text-primary text-sm font-medium mb-4 border border-primary/20">
+                🚀 快速上手
+            </span>
+            <h2 class="text-4xl md:text-5xl font-bold mb-4">
+                <span class="gradient-text">Armbian 系统配置</span>
+                <br>
+                <span class="text-white">一站式教程</span>
+            </h2>
+            <p class="text-gray-400 max-w-2xl mx-auto text-lg">
+                本教程涵盖软件源更换、面板管理安装和文件共享服务配置，帮助你快速完成 OEC 设备的初始化设置。
+            </p>
+        </section>
+
+        <!-- 教程卡片 1：一键换源 -->
+        <section id="section-1" class="mb-16 scroll-mt-24">
+            <div class="glass-card rounded-2xl p-8 shadow-2xl">
+                <div class="flex items-start gap-4 mb-6">
+                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center text-white text-xl shrink-0">
+                        🔄
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold text-white mb-1">一、一键更换软件源</h3>
+                        <p class="text-gray-400">使用国内镜像源，大幅提升软件包下载速度</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <p class="text-gray-300 leading-relaxed">
+                        系统默认的软件源服务器在国外，国内访问速度较慢。执行以下命令可一键切换到国内镜像源：
+                    </p>
+                    
+                    <div class="code-block">
+                        <button class="copy-btn px-3 py-1 text-xs bg-white/10 hover:bg-white/20 rounded-md text-gray-300 transition-colors" onclick="copyCode(this)">
+                            复制
+                        </button>
+                        <pre class="rounded-xl overflow-x-auto text-sm"><code class="language-bash">bash &lt;(curl -sSL https://linuxmirrors.cn/main.sh)</code></pre>
+                    </div>
+
+                    <div class="bg-blue-500/10 border border-blue-500/20 rounded-xl p-4">
+                        <p class="text-blue-300 text-sm">
+                            💡 <strong>提示：</strong>运行脚本后按照提示选择对应的镜像源即可，推荐选择阿里云、腾讯云或华为云。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 教程卡片 2：1Panel 面板 -->
+        <section id="section-2" class="mb-16 scroll-mt-24">
+            <div class="glass-card rounded-2xl p-8 shadow-2xl">
+                <div class="flex items-start gap-4 mb-6">
+                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-violet-500 to-purple-500 flex items-center justify-center text-white text-xl shrink-0">
+                        🖥️
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold text-white mb-1">二、安装 1Panel 管理面板</h3>
+                        <p class="text-gray-400">现代化的 Linux 服务器运维管理面板，图形化操作更便捷</p>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <!-- 步骤 2.1 -->
+                    <div class="space-y-3">
+                        <h4 class="text-lg font-semibold text-white flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-violet-500/20 text-violet-400 text-sm flex items-center justify-center">1</span>
+                            一键安装
+                        </h4>
+                        <p class="text-gray-300 pl-8">执行以下命令自动安装 1Panel 面板：</p>
+                        <div class="code-block pl-8">
+                            <button class="copy-btn px-3 py-1 text-xs bg-white/10 hover:bg-white/20 rounded-md text-gray-300 transition-colors" onclick="copyCode(this)">
+                                复制
+                            </button>
+                            <pre class="rounded-xl overflow-x-auto text-sm"><code class="language-bash">bash -c "$(curl -sSL https://resource.fit2cloud.com/1panel/package/v2/quick_start.sh)"</code></pre>
+                        </div>
+                    </div>
+
+                    <!-- 步骤 2.2 -->
+                    <div class="space-y-3">
+                        <h4 class="text-lg font-semibold text-white flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-violet-500/20 text-violet-400 text-sm flex items-center justify-center">2</span>
+                            关闭安全入口（可选）
+                        </h4>
+                        <p class="text-gray-300 pl-8">
+                            登录面板后，进入 <code class="px-1.5 py-0.5 bg-white/10 rounded text-violet-300 text-sm">面板设置 → 安全 → 安全入口</code>，可关闭安全入口访问，简化访问地址。
+                        </p>
+                    </div>
+
+                    <!-- 步骤 2.3 -->
+                    <div class="space-y-3">
+                        <h4 class="text-lg font-semibold text-white flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-violet-500/20 text-violet-400 text-sm flex items-center justify-center">3</span>
+                            设置局域网访问地址
+                        </h4>
+                        <p class="text-gray-300 pl-8">
+                            进入 <code class="px-1.5 py-0.5 bg-white/10 rounded text-violet-300 text-sm">面板设置 → 面板 → 默认访问地址</code>，设置好设备的局域网 IP 地址，确保内网设备可正常访问。
+                        </p>
+                    </div>
+
+                    <div class="bg-violet-500/10 border border-violet-500/20 rounded-xl p-4">
+                        <p class="text-violet-300 text-sm">
+                            ⚠️ <strong>注意：</strong>安装完成后请记录面板地址、用户名和密码，默认端口为 <strong>19527</strong>。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 教程卡片 3：Samba 共享 -->
+        <section id="section-3" class="mb-16 scroll-mt-24">
+            <div class="glass-card rounded-2xl p-8 shadow-2xl">
+                <div class="flex items-start gap-4 mb-6">
+                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center text-white text-xl shrink-0">
+                        📂
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold text-white mb-1">三、Samba 文件夹共享服务</h3>
+                        <p class="text-gray-400">搭建局域网文件共享，支持 Windows / Linux / 电视等设备访问</p>
+                    </div>
+                </div>
+
+                <div class="space-y-8">
+                    <!-- 步骤 ① -->
+                    <div class="space-y-3">
+                        <h4 class="text-lg font-semibold text-white flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 text-sm font-bold flex items-center justify-center">①</span>
+                            安装 Samba
+                        </h4>
+                        <div class="code-block pl-9">
+                            <button class="copy-btn px-3 py-1 text-xs bg-white/10 hover:bg-white/20 rounded-md text-gray-300 transition-colors" onclick="copyCode(this)">
+                                复制
+                            </button>
+                            <pre class="rounded-xl overflow-x-auto text-sm"><code class="language-bash">apt install samba</code></pre>
+                        </div>
+                    </div>
+
+                    <!-- 步骤 ② -->
+                    <div class="space-y-3">
+                        <h4 class="text-lg font-semibold text-white flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 text-sm font-bold flex items-center justify-center">②</span>
+                            创建 Samba 用户
+                        </h4>
+                        <p class="text-gray-300 pl-9">
+                            <code class="px-1.5 py-0.5 bg-white/10 rounded text-amber-300 text-sm">smb_user</code> 为用户名，可自行修改。
+                            <code class="px-1.5 py-0.5 bg-white/10 rounded text-amber-300 text-sm">-M</code> 不创建用户 home 目录，
+                            <code class="px-1.5 py-0.5 bg-white/10 rounded text-amber-300 text-sm">-s /usr/sbin/nologin</code> 禁止用户登录系统。
+                        </p>
+                        <div class="code-block pl-9">
+                            <button class="copy-btn px-3 py-1 text-xs bg-white/10 hover:bg-white/20 rounded-md text-gray-300 transition-colors" onclick="copyCode(this)">
+                                复制
+                            </button>
+                            <pre class="rounded-xl overflow-x-auto text-sm"><code class="language-bash">useradd -M -s /usr/sbin/nologin smb_user</code></pre>
+                        </div>
+                    </div>
+
+                    <!-- 步骤 ③ -->
+                    <div class="space-y-3">
+                        <h4 class="text-lg font-semibold text-white flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 text-sm font-bold flex items-center justify-center">③</span>
+                            设置 Samba 密码
+                        </h4>
+                        <p class="text-gray-300 pl-9">密码需要符合 Samba 密码策略，建议使用强度较高的密码。</p>
+                        <div class="code-block pl-9">
+                            <button class="copy-btn px-3 py-1 text-xs bg-white/10 hover:bg-white/20 rounded-md text-gray-300 transition-colors" onclick="copyCode(this)">
+                                复制
+                            </button>
+                            <pre class="rounded-xl overflow-x-auto text-sm"><code class="language-bash">smbpasswd -a smb_user</code></pre>
+                        </div>
+                    </div>
+
+                    <!-- 步骤 ④ -->
+                    <div class="space-y-3">
+                        <h4 class="text-lg font-semibold text-white flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 text-sm font-bold flex items-center justify-center">④</span>
+                            创建共享目录
+                        </h4>
+                        <p class="text-gray-300 pl-9">
+                            <code class="px-1.5 py-0.5 bg-white/10 rounded text-amber-300 text-sm">/mnt/usb/smbshare</code> 为共享目录路径，可根据实际挂载的硬盘路径修改。
+                        </p>
+                        <div class="code-block pl-9">
+                            <button class="copy-btn px-3 py-1 text-xs bg-white/10 hover:bg-white/20 rounded-md text-gray-300 transition-colors" onclick="copyCode(this)">
+                                复制
+                            </button>
+                            <pre class="rounded-xl overflow-x-auto text-sm"><code class="language-bash">mkdir -p /mnt/usb/smbshare</code></pre>
+                        </div>
+                    </div>
+
+                    <!-- 步骤 ⑤ -->
+                    <div class="space-y-3">
+                        <h4 class="text-lg font-semibold text-white flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 text-sm font-bold flex items-center justify-center">⑤</span>
+                            设置共享权限
+                        </h4>
+                        <p class="text-gray-300 pl-9">将目录权限设为 770，所属用户和组拥有读写权限。</p>
+                        <div class="code-block pl-9">
+                            <button class="copy-btn px-3 py-1 text-xs bg-white/10 hover:bg-white/20 rounded-md text-gray-300 transition-colors" onclick="copyCode(this)">
+                                复制
+                            </button>
+<pre class="rounded-xl overflow-x-auto text-sm"><code class="language-bash">chmod -R 770 /mnt/usb/smbshare
+chown -R smb_user:smb_user /mnt/usb/smbshare</code></pre>
+                        </div>
+                    </div>
+
+                    <!-- 步骤 ⑥ -->
+                    <div class="space-y-3">
+                        <h4 class="text-lg font-semibold text-white flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 text-sm font-bold flex items-center justify-center">⑥</span>
+                            修改配置文件
+                        </h4>
+                        <p class="text-gray-300 pl-9">编辑 Samba 配置文件 <code class="px-1.5 py-0.5 bg-white/10 rounded text-amber-300 text-sm">/etc/samba/smb.conf</code>：</p>
+                        <div class="code-block pl-9">
+                            <button class="copy-btn px-3 py-1 text-xs bg-white/10 hover:bg-white/20 rounded-md text-gray-300 transition-colors" onclick="copyCode(this)">
+                                复制
+                            </button>
+                            <pre class="rounded-xl overflow-x-auto text-sm"><code class="language-bash">nano /etc/samba/smb.conf</code></pre>
+                        </div>
+                        <p class="text-gray-300 pl-9">找到 <code class="px-1.5 py-0.5 bg-white/10 rounded text-amber-300 text-sm">[global]</code> 部分，删除后续所有内容，替换为以下配置（支持匿名访问）：</p>
+                        <div class="code-block pl-9">
+                            <button class="copy-btn px-3 py-1 text-xs bg-white/10 hover:bg-white/20 rounded-md text-gray-300 transition-colors" onclick="copyCode(this)">
+                                复制
+                            </button>
+<pre class="rounded-xl overflow-x-auto text-sm"><code class="language-ini">[global]
+    workgroup = WORKGROUP
+    log file = /var/log/samba/log.%m
+    max log size = 1000
+    logging = file
+    panic action = /usr/share/samba/panic-action %d
+    server role = standalone server
+    obey pam restrictions = yes
+    unix password sync = yes
+    passwd program = /usr/bin/passwd %u
+    passwd chat = *Enter\snew\s*\spassword:* %n\n *Retype\snew\s*\spassword:* %n\n *password\supdated\ssuccessfully* .
+    pam password change = yes
+    map to guest = bad user
+    min protocol = SMB2
+    max protocol = SMB3
+
+[ssd]
+    path = /mnt/usb/smbshare
+    browseable = yes
+    writable = yes
+    read only = no
+    guest ok = yes
+    guest only = yes
+    public = yes
+    create mask = 0666
+    directory mask = 0777</code></pre>
+                        </div>
+                        <p class="text-gray-400 text-sm pl-9">
+                            编辑完成后按 <kbd class="px-2 py-0.5 bg-white/10 rounded border border-white/10">Ctrl+O</kbd> 保存，<kbd class="px-2 py-0.5 bg-white/10 rounded border border-white/10">Ctrl+X</kbd> 退出。
+                        </p>
+                    </div>
+
+                    <!-- 步骤 ⑦ -->
+                    <div class="space-y-3">
+                        <h4 class="text-lg font-semibold text-white flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 text-sm font-bold flex items-center justify-center">⑦</span>
+                            重启 Samba 服务
+                        </h4>
+                        <p class="text-gray-300 pl-9">使配置生效：</p>
+                        <div class="code-block pl-9">
+                            <button class="copy-btn px-3 py-1 text-xs bg-white/10 hover:bg-white/20 rounded-md text-gray-300 transition-colors" onclick="copyCode(this)">
+                                复制
+                            </button>
+                            <pre class="rounded-xl overflow-x-auto text-sm"><code class="language-bash">systemctl restart smbd.service</code></pre>
+                        </div>
+                    </div>
+
+                    <!-- 步骤 ⑧ -->
+                    <div class="space-y-3">
+                        <h4 class="text-lg font-semibold text-white flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 text-sm font-bold flex items-center justify-center">⑧</span>
+                            访问共享
+                        </h4>
+                        <div class="pl-9 space-y-2 text-gray-300">
+                            <p><strong>Windows：</strong>文件资源管理器地址栏输入 <code class="px-1.5 py-0.5 bg-white/10 rounded text-amber-300 text-sm">\\IP地址\ssd</code></p>
+                            <p><strong>Linux：</strong>文件管理器地址栏输入 <code class="px-1.5 py-0.5 bg-white/10 rounded text-amber-300 text-sm">smb://IP地址/ssd</code></p>
+                        </div>
+                    </div>
+
+                    <div class="bg-amber-500/10 border border-amber-500/20 rounded-xl p-4">
+                        <p class="text-amber-300 text-sm">
+                            🔗 <strong>参考教程：</strong>详细图文教程可查看 <a href="https://flysch.top/life/samba.html" target="_blank" class="underline hover:text-amber-200 transition-colors">flysch.top/life/samba.html</a>
+                        </p>
+                        <p class="text-amber-300/80 text-sm mt-2">
+                            ⚠️ 确保防火墙放行 SMB 端口（139 和 445），本配置已开启匿名访客访问，无需输入用户名密码。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 底部 -->
+        <footer class="text-center text-gray-500 text-sm py-8 border-t border-white/5">
+            <p>OEC Armbian 配置教程 · 适用于刷入 Armbian 系统后的初始化配置</p>
+        </footer>
+    </main>
+
+    <script>
+        // 代码高亮
+        hljs.highlightAll();
+
+        // 复制代码功能
+        function copyCode(btn) {
+            const codeBlock = btn.parentElement.querySelector('code');
+            const text = codeBlock.innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                const originalText = btn.innerText;
+                btn.innerText = '已复制 ✓';
+                btn.classList.add('text-green-400');
+                setTimeout(() => {
+                    btn.innerText = originalText;
+                    btn.classList.remove('text-green-400');
+                }, 1500);
+            });
+        }
+
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+
+        // 滚动时高亮导航
+        const sections = document.querySelectorAll('section[id^="section-"]');
+        const navLinks = document.querySelectorAll('nav a');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (scrollY >= sectionTop - 120) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('text-primary', 'font-medium');
+                if (link.getAttribute('href') === '#' + current) {
+                    link.classList.add('text-primary', 'font-medium');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
